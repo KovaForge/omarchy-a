@@ -29,7 +29,7 @@ The passphrase field (`plugins/panels/network/Panel.qml`) is the shared `Ui/Text
 - Tests for the menu's entries in empty, filled and password fields, and for the lock screen having none.
 - On the iPad: copy text in Chrome, then paste it in the Wi-Fi panel and in Settings, in both orientations.
 
-## First build (0.6.4+kovaforge.1)
+## First build (0.6.4+kovaforge.2)
 
 - Commit `4c4e598`: the menu is `Ui/TextEditMenu.qml`, used by `Ui/TextField.qml`, so the panels' fields have it (Wi-Fi passphrase, Tailscale, agents, dropdown search). With nothing selected, Cut and Copy take the whole text.
 - Tested on a PC: touch tests in Qt (`tests/test_paste_menu.py`), and a held mouse press in Quickshell on an isolated screen. Not on the iPad.
