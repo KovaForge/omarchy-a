@@ -16,6 +16,9 @@ release is checked here and released on by hand.
 
 ### Desktop
 
+- Holding a finger on a text field in the panels, such as the Wi-Fi passphrase,
+  opens Paste, and Cut, Copy and Select all when it has text. A password
+  field offers Paste only.
 - 64-bit tablets have Google Chrome as their browser instead of Firefox, with
   private windows as Incognito.
 

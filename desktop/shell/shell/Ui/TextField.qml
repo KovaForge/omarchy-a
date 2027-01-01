@@ -13,6 +13,8 @@ import qs.Commons as Commons
 // instance. activeFocus and mouse hover / panel cursor use the same
 // hover-cursor defaults, so text inputs match Button, Toggle, and Dropdown.
 //
+// Holding the field opens TextEditMenu (Paste, and Cut, Copy and Select all).
+//
 // Sizing is driven by font.pixelSize + verticalPadding. The default 30px
 // implicitHeight fits dialog forms; inline callers (wifi's row-embedded
 // passphrase prompt) drop verticalPadding to match a 22-26px row.
@@ -58,6 +60,24 @@ TextField {
   rightPadding: horizontalPadding + Border.right(_borderSpec)
   topPadding: verticalPadding + Border.top(_borderSpec)
   bottomPadding: verticalPadding + Border.bottom(_borderSpec)
+
+  // Loaded by the first hold: most fields are never held.
+  TapHandler {
+    onLongPressed: {
+      editMenu.active = true
+      editMenu.item.openAt(point.position.x, point.position.y)
+    }
+  }
+  Loader {
+    id: editMenu
+    active: false
+    sourceComponent: TextEditMenu {
+      field: root
+      password: root.password
+    }
+  }
+  onVisibleChanged: if (!visible && editMenu.item) editMenu.item.close()
+  onEnabledChanged: if (!enabled && editMenu.item) editMenu.item.close()
 
   background: BorderSurface {
     color: Style.controlFill(root._focused, root._hot, root.foreground, root.accent)
