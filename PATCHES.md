@@ -27,7 +27,7 @@ Check this list against the branch: `git log --no-merges v0.6.4..fork/v0.6.4`.
 
 | Build | Patches | Purpose |
 |---|---|---|
-| `omarchy-a` 0.6.4+kovaforge.2 | 1 (OAIP002), 2 (OAIP001) | Chrome in place of Firefox, hold to paste, About showing our version. `.1` held no patches and was never installed |
+| `omarchy-a` 0.6.4+kovaforge.1 | 1 (OAIP002), 2 (OAIP001) | Chrome in place of Firefox, hold to paste, About showing our version |
 | Kernel 7.4.0+kovaforge.1 (upstream `linux` `bc59d8bd`) | None | Proves the route |
 
 ## How this fork works
