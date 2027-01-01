@@ -3,12 +3,17 @@
 #
 #   ipad-deploy PACKAGE...        install, keeping what was installed for undo
 #   ipad-deploy --check PACKAGE...  the same checks, installs nothing
-#   ipad-deploy --undo            take the last install back
-#   ipad-deploy --keep PACKAGE... register a package as an undo copy
+#   ipad-deploy --undo [PACKAGE...]  take the last install back; PACKAGEs that
+#                                 were removed since go back in the same step
+#   ipad-deploy --keep PACKAGE... register a package file, or the installed
+#                                 package of a name, as an undo copy
 #
 # It never reloads or restarts anything itself (a package's own install script
 # and pacman's hooks still run). Kernels are refused: they go beside the
 # system's own with `orchard kernel add`.
+#
+# pacman runs on the tablet through omarchy-update-pacman and writes to
+# /var/log/ipad-deploy.log there, so a lost connection does not stop it.
 #
 # IPAD_DEPLOY_HOST    SSH host that signs in as root (default ipad-7-root)
 # IPAD_DEPLOY_STATE   where undo copies are kept (default ~/.local/share/ipad-deploy)
@@ -22,7 +27,7 @@ STATE=${IPAD_DEPLOY_STATE:-$HOME/.local/share/ipad-deploy}
 MIN_BATTERY=${IPAD_MIN_BATTERY:-30}
 
 die() { echo "ipad-deploy: $*" >&2; exit 1; }
-usage() { sed -n '2,9s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+usage() { sed -n '2,11s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 # -n: never read this script's stdin. Keepalives end a dead link instead of hanging.
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=10 -o ServerAliveCountMax=6)
 remote() { "${SSH[@]}" -n "$HOST" "$@"; }
@@ -101,10 +106,41 @@ take() {
   remote "rm -rf '$REMOTE_DIR' && mkdir -m 700 '$REMOTE_DIR'"
 }
 
+LOG=/var/log/ipad-deploy.log
+
+# Run pacman commands on the tablet. Their output goes to a file there, not to
+# the connection, and the tablet itself drops the lock when they are done.
+transact() {
+  local rc=0
+  remote "trap '' HUP PIPE; { $1; } >$LOG 2>&1; rc=\$?; rm -rf '$REMOTE_DIR' /run/ipad-deploy.lock; exit \$rc" || rc=$?
+  REMOTE_DIR=
+  (( rc != 255 )) ||
+    die "connection lost. pacman goes on by itself: read $LOG on the tablet. If it never started, remove /run/ipad-deploy.lock there"
+  remote "cat $LOG" || echo "ipad-deploy: could not read $LOG" >&2
+  return "$rc"
+}
+
+kernel() { [[ $1 == linux || $1 == linux-orchard* ]]; }
+
+# What to say once pacman is done, by the packages it touched.
+outcome() {
+  if [[ " $* " == *" omarchy-a "* ]]; then
+    echo "The running shell may have reloaded, and omarchy-powerd and omarchy-powerprofilesd were restarted."
+  else
+    echo "Nothing was reloaded or restarted."
+  fi
+}
+
 keep() {
-  local file
+  local file version
   mkdir -p "$STATE/kept"
   for file; do
+    if [[ ! -e $file && $file =~ ^[a-z0-9][a-z0-9@._+-]*$ ]]; then
+      version=$(installed "$file")
+      [[ -n $version ]] || die "no such file, and $file is not installed"
+      previous "$file" "$version" || die "no copy of the installed $file $version to be had"
+      continue
+    fi
     identify "$file" >/dev/null
     [[ ! -e $STATE/kept/${file##*/} ]] || cmp -s "$file" "$STATE/kept/${file##*/}" ||
       die "another file of the name ${file##*/} is already kept"
@@ -122,7 +158,7 @@ deploy() {
     read -r name version <<<"$(identify "$file")"
     [[ $name =~ ^[a-z0-9][a-z0-9@._+-]*$ ]] || die "odd package name: $name"
     [[ $version =~ ^[A-Za-z0-9:._+~-]+$ ]] || die "odd version: $version"
-    [[ $name != linux && $name != linux-orchard* ]] || die "$name is a kernel: add it beside the system's own with orchard kernel add"
+    ! kernel "$name" || die "$name is a kernel: add it beside the system's own with orchard kernel add"
     [[ " ${names[*]} " != *" $name "* ]] || die "$name given twice"
     names+=("$name") versions+=("$version")
   done
@@ -160,19 +196,25 @@ deploy() {
   done
   # Recorded before pacman runs: an install that fails half way can be undone too.
   ln -sfn "$run" "$STATE/last"
-  remote "pacman -U --noconfirm ${targets[*]}" || die "pacman failed, see above; ipad-deploy --undo puts back what changed"
+  transact "omarchy-update-pacman -U --noconfirm ${targets[*]}" || die "pacman failed, see above; ipad-deploy --undo puts back what changed"
   for i in "${!names[@]}"; do
     [[ $(installed "${names[i]}") == "${versions[i]}" ]] || die "${names[i]} is not at ${versions[i]} after the install"
   done
-  echo "installed. Nothing was reloaded or restarted."
+  echo "installed. $(outcome "${names[@]}")"
   echo "undo: ipad-deploy --undo   (copies in $run/old)"
 }
 
 undo() {
-  local run name version old file current
+  local run name version old file current extra commands=
   [[ -L $STATE/last ]] || die "nothing to undo"
   run=$(readlink -f "$STATE/last")
-  local -a back=() gone=()
+  local -a back=() gone=() touched=() extras=()
+  for extra; do
+    [[ -f $extra ]] || die "no such file: $extra"
+    read -r name version <<<"$(identify "$extra")"
+    ! kernel "$name" || die "$name is a kernel"
+    extras+=("$extra")
+  done
   ready
   take
   while read -r name version old file; do
@@ -184,6 +226,7 @@ undo() {
     fi
     [[ $current == "$version" ]] ||
       die "$name is at ${current:-nothing}, not the $version installed here: something changed it, undo by hand from $run/old"
+    touched+=("$name")
     if [[ $old == - ]]; then
       gone+=("$name")
     else
@@ -191,14 +234,21 @@ undo() {
       back+=("'$REMOTE_DIR/$file'")
     fi
   done < "$run/record"
-  (( ${#back[@]} == 0 )) || remote "pacman -U --noconfirm ${back[*]}" || die "pacman failed, see above"
-  (( ${#gone[@]} == 0 )) || remote "pacman -R --noconfirm ${gone[*]}" || die "pacman failed, see above"
+  for extra in "${extras[@]}"; do
+    push "$extra" "$REMOTE_DIR/${extra##*/}"
+    [[ ! -f $extra.sig ]] || push "$extra.sig" "$REMOTE_DIR/${extra##*/}.sig"
+    back+=("'$REMOTE_DIR/${extra##*/}'")
+  done
+  # One transaction for everything that goes back, so that dependencies resolve.
+  (( ${#back[@]} == 0 )) || commands="omarchy-update-pacman -U --noconfirm ${back[*]}"
+  (( ${#gone[@]} == 0 )) || commands+="${commands:+ && }omarchy-update-pacman -R --noconfirm ${gone[*]}"
+  [[ -z $commands ]] || transact "$commands" || die "pacman failed, see above"
   rm "$STATE/last"
-  echo "undone. Nothing was reloaded or restarted."
+  echo "undone. $(outcome "${touched[@]}")"
 }
 
 case ${1:-} in
-  --undo) (( $# == 1 )) || usage; undo ;;
+  --undo) shift; undo "$@" ;;
   --keep) shift; (( $# )) || usage; keep "$@" ;;
   --check) shift; (( $# )) || usage; deploy 1 "$@" ;;
   -*|'') usage ;;
