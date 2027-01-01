@@ -19,4 +19,4 @@ One proposal for each change this fork makes, or wants to make, to Omarchy A and
 | [OAIP002](OAIP002-chrome-default-browser.md) | Chrome as the default browser instead of Firefox | In progress | Our own choice, not proposed |
 | [OAIP003](OAIP003-kovaforge-versions.md) | Versions of our builds: `+kovaforge.N` | In progress | Ours only |
 | [OAIP004](OAIP004-camera-qr-codes.md) | Camera reads QR codes | In progress | [camera#20](https://github.com/OrchardLinux/camera/issues/20) |
-| [OAIP005](OAIP005-join-wifi-from-qr.md) | Join a Wi-Fi network from its QR code | Accepted | Part of camera#20, to be discussed there |
+| [OAIP005](OAIP005-join-wifi-from-qr.md) | Join a Wi-Fi network from its QR code | In progress | Part of camera#20, to be discussed there |
