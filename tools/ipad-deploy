@@ -140,6 +140,10 @@ deploy() {
       echo "$name: $old -> ${versions[i]} (undo copy: $copy)"
     fi
   done
+  if [[ " ${names[*]} " == *" omarchy-a "* ]]; then
+    echo "note: installing omarchy-a is not silent: the running shell may reload (after unlock if locked),"
+    echo "      and the package's install script restarts omarchy-powerd and omarchy-powerprofilesd"
+  fi
   if [[ $check == 1 ]]; then echo "check only: nothing installed"; return 0; fi
 
   run=$STATE/history/$(date +%Y%m%d-%H%M%S)-$$
