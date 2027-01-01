@@ -1,0 +1,202 @@
+#!/bin/bash
+# ipad-deploy: put our own packages on a tablet over SSH, and take them off again.
+#
+#   ipad-deploy PACKAGE...        install, keeping what was installed for undo
+#   ipad-deploy --check PACKAGE...  the same checks, installs nothing
+#   ipad-deploy --undo            take the last install back
+#   ipad-deploy --keep PACKAGE... register a package as an undo copy
+#
+# It never reloads or restarts anything itself (a package's own install script
+# and pacman's hooks still run). Kernels are refused: they go beside the
+# system's own with `orchard kernel add`.
+#
+# IPAD_DEPLOY_HOST    SSH host that signs in as root (default ipad-7-root)
+# IPAD_DEPLOY_STATE   where undo copies are kept (default ~/.local/share/ipad-deploy)
+# IPAD_MIN_BATTERY    refuse below this charge in percent (default 30)
+set -euo pipefail
+shopt -s nullglob
+umask 077
+
+HOST=${IPAD_DEPLOY_HOST:-ipad-7-root}
+STATE=${IPAD_DEPLOY_STATE:-$HOME/.local/share/ipad-deploy}
+MIN_BATTERY=${IPAD_MIN_BATTERY:-30}
+
+die() { echo "ipad-deploy: $*" >&2; exit 1; }
+usage() { sed -n '2,9s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+# -n: never read this script's stdin. Keepalives end a dead link instead of hanging.
+SSH=(ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=10 -o ServerAliveCountMax=6)
+remote() { "${SSH[@]}" -n "$HOST" "$@"; }
+
+# "name version" of a package file, read on this PC.
+identify() { LC_ALL=C pacman -Qp -- "$1" 2>/dev/null || die "not a package: $1"; }
+
+# The installed version of $1, or nothing when it is not installed.
+installed() {
+  local line
+  line=$(remote "LC_ALL=C pacman -Q $1 2>/dev/null || true")
+  [[ $line == "$1 "* ]] && echo "${line#* }" || true
+}
+
+# The first package file under the given directories that is $1 at version $2.
+find_copy() {
+  local name=$1 version=$2 dir file
+  shift 2
+  for dir in "$@"; do
+    for file in "$dir/$name"-*.pkg.tar.{zst,xz}; do
+      [[ $(identify "$file") == "$name $version" ]] && { echo "$file"; return 0; }
+    done
+  done
+  return 1
+}
+
+# Copy a file to the tablet (which has no SFTP) and compare checksums.
+push() {
+  local file=$1 to=$2 want got
+  want=$(sha256sum < "$file" | cut -d' ' -f1)
+  got=$("${SSH[@]}" "$HOST" "cat > '$to' && sha256sum < '$to' | cut -d' ' -f1" < "$file")
+  [[ $want == "$got" ]] || die "copy of ${file##*/} is damaged, nothing changed"
+}
+
+# A copy of the installed $1 $2: an earlier install of ours, one registered with
+# --keep, the tablet's package cache, or its repository if it still has it.
+previous() {
+  local name=$1 version=$2 file cached
+  # Newest install first.
+  local -a dirs=()
+  for file in "$STATE"/history/*/new; do dirs=("$file" "${dirs[@]}"); done
+  find_copy "$name" "$version" "${dirs[@]}" "$STATE/kept" && return 0
+  cached=$(remote "f=; [ \"\$(LC_ALL=C pacman -Sp --print-format %v $name 2>/dev/null)\" = '$version' ] && pacman -Sddw --noconfirm $name >/dev/null 2>&1
+    for f in /var/cache/pacman/pkg/$name-*.pkg.tar.zst /var/cache/pacman/pkg/$name-*.pkg.tar.xz; do
+      [ -f \"\$f\" ] && [ \"\$(LC_ALL=C pacman -Qp \"\$f\" 2>/dev/null)\" = '$name $version' ] && { echo \"\$f\"; break; }
+    done")
+  [[ -n $cached ]] || return 1
+  mkdir -p "$STATE/kept"
+  file=$STATE/kept/${cached##*/}
+  [[ ! -e $file ]] || return 1
+  remote "cat '$cached'" > "$file.part"
+  [[ $(sha256sum < "$file.part" | cut -d' ' -f1) == "$(remote "sha256sum < '$cached' | cut -d' ' -f1")" ]] ||
+    die "could not copy $cached back"
+  mv "$file.part" "$file"
+  echo "$file"
+}
+
+ready() {
+  local battery
+  battery=$(remote 'for s in /sys/class/power_supply/*; do [ "$(cat "$s/type" 2>/dev/null)" = Battery ] && [ "$(cat "$s/scope" 2>/dev/null)" != Device ] && { cat "$s/capacity"; break; }; done; true') ||
+    die "cannot reach $HOST"
+  [[ $battery =~ ^[0-9]+$ ]] || die "cannot read the battery"
+  (( battery >= MIN_BATTERY )) || die "battery at $battery%, below $MIN_BATTERY%: charge it first"
+  echo "battery $battery%"
+  remote '! pgrep -x "pacman|makepkg|yay|omarchy-update" >/dev/null && [ ! -e /var/lib/pacman/db.lck ]' ||
+    die "something else is installing (pacman, yay or an update), or left /var/lib/pacman/db.lck"
+}
+
+REMOTE_DIR=
+release() { [[ -z $REMOTE_DIR ]] || remote "rm -rf '$REMOTE_DIR' /run/ipad-deploy.lock" || true; }
+# One ipad-deploy at a time, from any machine.
+take() {
+  remote 'mkdir /run/ipad-deploy.lock' || die "another ipad-deploy holds /run/ipad-deploy.lock"
+  REMOTE_DIR=/var/tmp/ipad-deploy.$$
+  trap release EXIT
+  remote "rm -rf '$REMOTE_DIR' && mkdir -m 700 '$REMOTE_DIR'"
+}
+
+keep() {
+  local file
+  mkdir -p "$STATE/kept"
+  for file; do
+    identify "$file" >/dev/null
+    [[ ! -e $STATE/kept/${file##*/} ]] || cmp -s "$file" "$STATE/kept/${file##*/}" ||
+      die "another file of the name ${file##*/} is already kept"
+    cp "$file" "$STATE/kept/"
+    echo "kept $STATE/kept/${file##*/}"
+  done
+}
+
+deploy() {
+  local check=$1 file name version old copy run i
+  shift
+  local -a names=() versions=() olds=() copies=() targets=()
+  for file; do
+    [[ -f $file ]] || die "no such file: $file"
+    read -r name version <<<"$(identify "$file")"
+    [[ $name =~ ^[a-z0-9][a-z0-9@._+-]*$ ]] || die "odd package name: $name"
+    [[ $version =~ ^[A-Za-z0-9:._+~-]+$ ]] || die "odd version: $version"
+    [[ $name != linux && $name != linux-orchard* ]] || die "$name is a kernel: add it beside the system's own with orchard kernel add"
+    [[ " ${names[*]} " != *" $name "* ]] || die "$name given twice"
+    names+=("$name") versions+=("$version")
+  done
+  ready
+  [[ $check == 1 ]] || take
+  for i in "${!names[@]}"; do
+    name=${names[i]} old=$(installed "${names[i]}")
+    if [[ -z $old ]]; then
+      olds+=(-) copies+=(-)
+      echo "$name: not installed, will add ${versions[i]}"
+    else
+      copy=$(previous "$name" "$old") ||
+        die "no copy of the installed $name $old to undo with: register one with ipad-deploy --keep FILE"
+      olds+=("$old") copies+=("$copy")
+      echo "$name: $old -> ${versions[i]} (undo copy: $copy)"
+    fi
+  done
+  if [[ $check == 1 ]]; then echo "check only: nothing installed"; return 0; fi
+
+  run=$STATE/history/$(date +%Y%m%d-%H%M%S)-$$
+  mkdir -p "$run/new" "$run/old"
+  i=0
+  for file; do
+    cp "$file" "$run/new/"
+    [[ ${copies[i]} == - ]] || cp "${copies[i]}" "$run/old/"
+    echo "${names[i]} ${versions[i]} ${olds[i]} $([[ ${copies[i]} == - ]] && echo - || echo "${copies[i]##*/}")" >> "$run/record"
+    push "$run/new/${file##*/}" "$REMOTE_DIR/${file##*/}"
+    [[ ! -f $file.sig ]] || push "$file.sig" "$REMOTE_DIR/${file##*/}.sig"
+    targets+=("'$REMOTE_DIR/${file##*/}'")
+    i=$((i + 1))
+  done
+  # Recorded before pacman runs: an install that fails half way can be undone too.
+  ln -sfn "$run" "$STATE/last"
+  remote "pacman -U --noconfirm ${targets[*]}" || die "pacman failed, see above; ipad-deploy --undo puts back what changed"
+  for i in "${!names[@]}"; do
+    [[ $(installed "${names[i]}") == "${versions[i]}" ]] || die "${names[i]} is not at ${versions[i]} after the install"
+  done
+  echo "installed. Nothing was reloaded or restarted."
+  echo "undo: ipad-deploy --undo   (copies in $run/old)"
+}
+
+undo() {
+  local run name version old file current
+  [[ -L $STATE/last ]] || die "nothing to undo"
+  run=$(readlink -f "$STATE/last")
+  local -a back=() gone=()
+  ready
+  take
+  while read -r name version old file; do
+    current=$(installed "$name")
+    if [[ $old == - ]]; then
+      [[ -z $current ]] && continue
+    else
+      [[ $current == "$old" && $old != "$version" ]] && continue
+    fi
+    [[ $current == "$version" ]] ||
+      die "$name is at ${current:-nothing}, not the $version installed here: something changed it, undo by hand from $run/old"
+    if [[ $old == - ]]; then
+      gone+=("$name")
+    else
+      push "$run/old/$file" "$REMOTE_DIR/$file"
+      back+=("'$REMOTE_DIR/$file'")
+    fi
+  done < "$run/record"
+  (( ${#back[@]} == 0 )) || remote "pacman -U --noconfirm ${back[*]}" || die "pacman failed, see above"
+  (( ${#gone[@]} == 0 )) || remote "pacman -R --noconfirm ${gone[*]}" || die "pacman failed, see above"
+  rm "$STATE/last"
+  echo "undone. Nothing was reloaded or restarted."
+}
+
+case ${1:-} in
+  --undo) (( $# == 1 )) || usage; undo ;;
+  --keep) shift; (( $# )) || usage; keep "$@" ;;
+  --check) shift; (( $# )) || usage; deploy 1 "$@" ;;
+  -*|'') usage ;;
+  *) deploy 0 "$@" ;;
+esac

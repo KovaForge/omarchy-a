@@ -7,7 +7,13 @@ Check this list against the branch: `git log --no-merges v0.6.4..fork/v0.6.4`.
 | # | Where | What was wrong | Our issue | Commits | Upstream |
 |---|---|---|---|---|---|
 
-No patches yet. This file is the only difference from upstream.
+No patches yet. Apart from this file and our tools below, the branch is upstream's.
+
+## Our tools (not for upstream, not in the package)
+
+| File | What it does |
+|---|---|
+| `tools/ipad-deploy` | Installs our packages on a tablet over SSH and keeps what was there for `--undo`. Refuses kernels. |
 
 ## How this fork works
 
