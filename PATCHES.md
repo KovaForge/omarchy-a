@@ -8,6 +8,7 @@ Check this list against the branch: `git log --no-merges v0.6.4..fork/v0.6.4`.
 |---|---|---|---|---|---|
 | 1 | `packaging/kovaforge/arch` (our copy of the package recipe), `mimeapps.list`, `omarchy-launch-browser` | The package required Firefox and started it for links and pages. We want Chrome on 64-bit tablets | [OAIP002](docs/proposals/OAIP002-chrome-default-browser.md) | `7fbce6d`, `537de9b` (from `.2`) | Not proposed: our own choice |
 | 2 | `Ui/TextField.qml`, new `Ui/TextEditMenu.qml`, then `Ui/PasteOnHold.qml` for plain `TextInput` fields | Holding a text field did nothing, so a passphrase could not be pasted without a keyboard | [OAIP001](docs/proposals/OAIP001-hold-to-paste.md) | `4c4e598`, `f0f1c51`, `8ec3be7` (from `.2`) | Not proposed yet: a bug fix, pull request after it works here |
+| 3 | `default/omarchy/omarchy-menu.jsonc` | Apps in the menu went to the home screen, so a tap did nothing visible when that was already showing. It now opens the list of apps | [OAIP006](docs/proposals/OAIP006-apps-opens-the-list.md) | `19ab9f5` (from `.3`) | Asked in [omarchy-a#662](https://github.com/OrchardLinux/omarchy-a/issues/662): issue open, no pull request yet |
 
 ## Our tools (not for upstream, not in the package)
 
