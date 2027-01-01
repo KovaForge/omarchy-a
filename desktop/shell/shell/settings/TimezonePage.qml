@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
+import qs.Ui
 
 // The time zones: a search over all of them, and under it the regions (Africa,
 // America, ...), each opening its own list, so no page holds all six hundred
@@ -95,6 +96,7 @@ Item {
       border.color: input.activeFocus && page.settings ? Util.alpha(page.settings.accent, 0.7) : (page.settings ? page.settings.line : "gray")
       TextInput {
         id: input
+        PasteOnHold {}
         x: Style.space(12)
         width: parent.width - 2 * x
         anchors.verticalCenter: parent.verticalCenter

@@ -628,6 +628,7 @@ Item {
             border.color: replyInput.activeFocus && card.scene && card.scene.replying ? Commons.Color.accent : Style.normalBorderFor(Commons.Color.notifications.text, Commons.Color.accent)
             TextInput {
               id: replyInput
+              PasteOnHold {}
               anchors.fill: parent
               anchors.leftMargin: Style.space(10)
               anchors.rightMargin: Style.space(10)

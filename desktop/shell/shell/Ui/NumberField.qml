@@ -81,6 +81,7 @@ Column {
       readOnly: !spin.editable
       validator: spin.validator
       inputMethodHints: Qt.ImhFormattedNumbersOnly
+      PasteOnHold {}
     }
   }
 }

@@ -15,6 +15,9 @@ TextInput {
   // (the keyboard service's rule), and a panel opening is no one asking to
   // type. A tap on it gives it focus there, and the panel's own key handler
   // has the keys meanwhile.
+  // It keeps no selection, so the held menu has only Paste.
+  PasteOnHold { field: root; pasteOnly: true }
+
   focus: Quickshell.env("OMARCHY_TOUCH_MODE") !== "1"
   clip: true
   activeFocusOnPress: false

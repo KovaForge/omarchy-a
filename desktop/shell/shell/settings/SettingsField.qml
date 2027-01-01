@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Commons
 import qs.Commons as Commons
+import qs.Ui
 
 // A text field on a Settings page (a password under its network, the name of
 // a network to join): a plain box in the page's line colour, the accent while
@@ -32,6 +33,7 @@ Rectangle {
     font.pixelSize: Style.font.subtitle
     clip: true
     selectByMouse: true
+    PasteOnHold { field: input; pasteOnly: field.secret }
     onAccepted: field.accepted()
     Keys.onEscapePressed: function(event) { field.escaped(); event.accepted = true }
     Text {

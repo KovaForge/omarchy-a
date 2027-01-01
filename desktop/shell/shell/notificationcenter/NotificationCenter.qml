@@ -1119,6 +1119,7 @@ Item {
             FocusRing { visible: card.canReply && card.part === card.parts - 1 && !(replyInput.activeFocus && root.typing) }
             TextInput {
               id: replyInput
+              PasteOnHold {}
               anchors.fill: parent
               anchors.leftMargin: Style.space(10)
               anchors.rightMargin: Style.space(10)

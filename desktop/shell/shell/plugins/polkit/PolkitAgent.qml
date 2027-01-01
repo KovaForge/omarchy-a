@@ -329,6 +329,8 @@ Item {
 
           TextInput {
             id: passwordInput
+            // Shown or not, it is a password.
+            PasteOnHold { pasteOnly: true }
             anchors.fill: parent
             verticalAlignment: TextInput.AlignVCenter
             activeFocusOnPress: true

@@ -458,6 +458,7 @@ Item {
             }
             TextInput {
               id: searchField
+              PasteOnHold {}
               x: searchGlyph.x + searchGlyph.width + Style.space(10)
               width: parent.width - x - Style.space(10)
               anchors.verticalCenter: parent.verticalCenter

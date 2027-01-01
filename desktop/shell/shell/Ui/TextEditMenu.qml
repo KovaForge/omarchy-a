@@ -14,10 +14,10 @@ QQC.Popup {
   id: root
 
   required property Item field
-  property bool password: false
+  property bool pasteOnly: false
 
   readonly property bool _filled: field.length > 0
-  readonly property bool _copyable: !password && field.echoMode === TextInput.Normal
+  readonly property bool _copyable: !pasteOnly && field.echoMode === TextInput.Normal
   readonly property var entries: {
     var list = []
     if (_filled && _copyable && !field.readOnly) list.push("cut")

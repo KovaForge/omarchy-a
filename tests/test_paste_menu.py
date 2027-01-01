@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -45,6 +46,9 @@ Item {
   TextField { id: plain; x: 100; y: 200; width: 300 }
   TextField { id: secret; x: 100; y: 300; width: 300; password: true }
   TextInput { id: clipboard; visible: false }
+  // The fields that are a plain TextInput, and one that may only be pasted in.
+  TextInput { id: bare; x: 100; y: 100; width: 300; height: 30; PasteOnHold {} }
+  TextInput { id: limited; x: 100; y: 150; width: 300; height: 30; PasteOnHold { pasteOnly: true } }
 
   TestCase {
     name: "PasteMenu"
@@ -82,6 +86,8 @@ Item {
       mouseClick(plain.parent, 5, 5)
       plain.text = ""
       secret.text = ""
+      bare.text = ""
+      limited.text = ""
       secret.revealed = false
       wait(200)
     }
@@ -122,6 +128,18 @@ Item {
       choose(plain, "paste")
       compare(plain.text, "aline")
     }
+    function test_a_plain_text_input_has_the_same_menu() {
+      setClipboard("x")
+      bare.text = "abc"
+      hold(bare)
+      compare(entries(bare), ["cut", "copy", "paste", "selectAll"])
+    }
+    function test_paste_only_where_asked() {
+      setClipboard("x")
+      limited.text = "abc"
+      hold(limited)
+      compare(entries(limited), ["paste"])
+    }
     function test_a_press_elsewhere_closes() {
       setClipboard("x")
       hold(plain)
@@ -155,10 +173,11 @@ class PasteMenu(unittest.TestCase):
                 (commons / f'{name}.qml').write_text(f'pragma Singleton\nimport QtQuick\nQtObject {{\n  {body}\n}}\n')
             (commons / 'qmldir').write_text('module qs.Commons\n' + ''.join(
                 f'singleton {name} 1.0 {name}.qml\n' for name in STUBS))
-            for name in ('TextField.qml', 'TextEditMenu.qml'):
+            for name in ('TextField.qml', 'TextEditMenu.qml', 'PasteOnHold.qml'):
                 shutil.copy(SHELL / 'Ui' / name, ui / name)
             (ui / 'BorderSurface.qml').write_text('import QtQuick\nRectangle { property var borderSpec }\n')
             (ui / 'qmldir').write_text('module qs.Ui\nBorderSurface 1.0 BorderSurface.qml\n'
+                                       'PasteOnHold 1.0 PasteOnHold.qml\n'
                                        'TextEditMenu 1.0 TextEditMenu.qml\nTextField 1.0 TextField.qml\n')
             (root / 'tst_paste.qml').write_text(CASES)
             result = subprocess.run([RUNNER, '-import', tmp, '-input', str(root / 'tst_paste.qml')], text=True,
@@ -171,8 +190,23 @@ class PasteMenuPlaces(unittest.TestCase):
     def test_the_lock_screen_has_no_paste_menu(self):
         for path in (SHELL / 'plugins/lock').rglob('*.qml'):
             text = path.read_text()
-            for word in ('TextField', 'TextEditMenu', 'paste('):
+            for word in ('TextField', 'TextEditMenu', 'PasteOnHold', 'paste('):
                 self.assertNotIn(word, text, f'{path.name} reaches the clipboard: {word}')
+
+    def test_every_other_text_field_has_the_menu(self):
+        for path in SHELL.rglob('*.qml'):
+            if 'lock' in path.parts:
+                continue
+            text = path.read_text()
+            fields = len(re.findall(r'\bTextInput \{', text))
+            if path.name == 'FilterInput.qml':
+                fields = 1
+            if fields:
+                self.assertGreaterEqual(len(re.findall(r'\bPasteOnHold \{', text)), fields, path.name)
+        self.assertIn('PasteOnHold {', (SHELL / 'Ui/TextField.qml').read_text())
+
+    def test_the_password_prompt_offers_paste_only(self):
+        self.assertIn('PasteOnHold { pasteOnly: true }', (SHELL / 'plugins/polkit/PolkitAgent.qml').read_text())
 
     def test_every_entry_is_translated(self):
         strings = json.loads((PROJECT / 'desktop/shell/default/i18n/en/shell.json').read_text())

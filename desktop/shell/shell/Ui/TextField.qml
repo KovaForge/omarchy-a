@@ -62,22 +62,7 @@ TextField {
   bottomPadding: verticalPadding + Border.bottom(_borderSpec)
 
   // Loaded by the first hold: most fields are never held.
-  TapHandler {
-    onLongPressed: {
-      editMenu.active = true
-      editMenu.item.openAt(point.position.x, point.position.y)
-    }
-  }
-  Loader {
-    id: editMenu
-    active: false
-    sourceComponent: TextEditMenu {
-      field: root
-      password: root.password
-    }
-  }
-  onVisibleChanged: if (!visible && editMenu.item) editMenu.item.close()
-  onEnabledChanged: if (!enabled && editMenu.item) editMenu.item.close()
+  PasteOnHold { field: root; pasteOnly: root.password }
 
   background: BorderSurface {
     color: Style.controlFill(root._focused, root._hot, root.foreground, root.accent)
