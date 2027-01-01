@@ -1,6 +1,7 @@
 """Which browser the tablet starts (OAIP002), and what our package recipe depends on."""
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -48,6 +49,14 @@ class Recipe(unittest.TestCase):
         self.assertIn('firefox', depends)
         self.assertIn('omafox', depends)
         self.assertNotIn('google-chrome', depends)
+
+
+class Notifications(unittest.TestCase):
+    def test_a_click_finds_a_chrome_window(self):
+        qml = (PROJECT / 'desktop/shell/shell/plugins/notifications/Service.qml').read_text()
+        classes = re.search(r'browserClasses: /(.+)/\n', qml).group(1)
+        for name in ('google-chrome', 'chromium', 'firefox'):
+            self.assertRegex(name, classes)
 
 
 if __name__ == '__main__':

@@ -1167,7 +1167,7 @@ Item {
     return out
   }
 
-  readonly property var browserClasses: /^(chrome|chromium|firefox|zen|brave|edge|vivaldi|helium)/
+  readonly property var browserClasses: /^(google-chrome|chrome|chromium|firefox|zen|brave|edge|vivaldi|helium)/
 
   // Every Chrome window title ends "- Google Chrome"; left on, a google.com
   // notification would match every Chrome window.
