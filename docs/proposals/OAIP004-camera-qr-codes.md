@@ -23,5 +23,5 @@ The camera app shows the live picture but does not read QR codes in it, as other
 
 - A real Wi-Fi code was read on the iPad on 1 January 2027 with a test build.
 - That test found two faults, both fixed under OAIP005 in `omacam 0.1.2+kovaforge.2-1` (the `+kovaforge.1` test package does not have the fixes): Copy put the whole code on the clipboard instead of the passphrase, and the copied text was gone once Camera closed.
-- `omacam 0.1.2+kovaforge.3-1` (commit `0fb284f`, with OAIP005): 7 of 7 test programs pass on x86 and ARM. Reviewed and approved for the iPad install; not installed yet. armv7h builds, tests not run.
-- Left: install and check on the iPad, figures for memory and processor use, pull request.
+- `omacam 0.1.2+kovaforge.3-1` (commit `0fb284f`, with OAIP005): 7 of 7 test programs pass on x86 and ARM. Reviewed and approved for the iPad install. `omacam 0.1.2+kovaforge.3-1` was installed on the iPad on 1 Jan at 10:23, but joining a network by code has not been confirmed there. armv7h builds, tests not run.
+- Left: join a network by code on the iPad, figures for memory and processor use, pull request.
