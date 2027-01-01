@@ -22,6 +22,14 @@ A device must show whose build it runs, and its package manager must put our bui
 
 Order checked with `vercmp`: `0.6.4+kovaforge.1-1` is newer than `0.6.4-4` and older than `0.6.5-1`, and `.10` comes after `.9`.
 
-## Open
+A kernel carries the suffix after the upstream version, `7.4.0+kovaforge.<N>-orchard-apple-16k`, because orchard's build puts the platform name last. `orchard kernel add` and the module paths accept the `+`.
 
-A build from upstream's edge channel, such as `0.6.4.1191.gHASH-1`, counts as newer than ours, so that channel would replace it. We need our own package source, or another way to keep our packages.
+About, fastfetch and Settings show the version through `omarchy-version`, which only drops the package release (`-1`). Nothing in the desktop splits the version at `+`, and `package-install` compares versions with `vercmp`.
+
+## Updates
+
+A build from upstream's edge channel, such as `0.6.4.1191.gHASH-1`, counts as newer than ours, and `omarchy-a-dev` replaces `omarchy-a`. Options, not applied:
+
+- Hold our package with `IgnorePkg = omarchy-a` in `/etc/pacman.conf`. It blocks both, and upstream fixes wait until we rebuild.
+- Later, our own signed package source listed above `[orchard]`. It needs a key and hosting.
+

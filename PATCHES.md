@@ -1,6 +1,6 @@
 # Our patches on Omarchy A
 
-Base: upstream [OrchardLinux/omarchy-a](https://github.com/OrchardLinux/omarchy-a) `v0.6.4` (`065140c84224b676277b706967d47652cc337733`). Our branch is `fork/v0.6.4`. A build of ours is versioned `0.6.4+kovaforge.N`.
+Base: upstream [OrchardLinux/omarchy-a](https://github.com/OrchardLinux/omarchy-a) `v0.6.4` (`065140c84224b676277b706967d47652cc337733`). Our branch is `fork/v0.6.4`. A build of ours is versioned `0.6.4+kovaforge.N` (see Versions below).
 
 Check this list against the branch: `git log --no-merges v0.6.4..fork/v0.6.4`.
 
@@ -14,6 +14,21 @@ No patches yet. Apart from this file and our tools below, the branch is upstream
 | File | What it does |
 |---|---|
 | `tools/ipad-deploy` | Installs our packages on a tablet over SSH and keeps what was there for `--undo`. Refuses kernels. |
+
+## Versions
+
+- A package of ours is `<upstream version>+kovaforge.<N>`, for example `omarchy-a 0.6.4+kovaforge.1-1`. This holds for every package we build for the iPad from other people's software.
+- N goes up by one with every build that goes on the iPad, and starts again at 1 on a new upstream version.
+- A kernel of ours carries it in the release name: `7.4.0+kovaforge.N-orchard-apple-16k`. orchard's build puts `-orchard-apple-16k` last, so the suffix follows the upstream version.
+- pacman ranks ours above `0.6.4-4` and below `0.6.5-1`, and also below an edge build such as `0.6.4.1191.gHASH-1`. See [OAIP003](docs/proposals/OAIP003-kovaforge-versions.md).
+- Upstream pull requests never carry the suffix.
+
+## What each build holds
+
+| Build | Patches | Purpose |
+|---|---|---|
+| `omarchy-a` 0.6.4+kovaforge.1 | None | Proves the route |
+| Kernel 7.4.0+kovaforge.1 (upstream `linux` `bc59d8bd`) | None | Proves the route |
 
 ## How this fork works
 
