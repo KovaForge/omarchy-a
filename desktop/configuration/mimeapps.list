@@ -1,9 +1,10 @@
-# Firefox opens web links and pages everywhere on the tablet. Omaweb, the very
-# light browser, also takes them (its desktop entry says so), so the default is
-# named here instead of being left to the order desktop entries are found in.
-# A person's own choice in ~/.config/mimeapps.list comes first.
+# Google Chrome opens web links and pages on the tablet, and Firefox where
+# Chrome is not installed (ARMv7). Omaweb, the very light browser, also takes
+# them (its desktop entry says so), so the default is named here instead of
+# being left to the order desktop entries are found in. A person's own choice
+# in ~/.config/mimeapps.list comes first.
 [Default Applications]
-x-scheme-handler/http=firefox.desktop
-x-scheme-handler/https=firefox.desktop
-text/html=firefox.desktop
-application/xhtml+xml=firefox.desktop
+x-scheme-handler/http=google-chrome.desktop;firefox.desktop
+x-scheme-handler/https=google-chrome.desktop;firefox.desktop
+text/html=google-chrome.desktop;firefox.desktop
+application/xhtml+xml=google-chrome.desktop;firefox.desktop

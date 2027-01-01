@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 PROJECT = Path(__file__).resolve().parents[1]
 # What the omarchy-a recipe (OrchardLinux/packages, packages/omarchy-a/arch) depends on and the
 # bindings run; that recipe is where a new one must be added too.
-RECIPE_DEPENDS = ('grim', 'foot', 'firefox', 'wlr-randr', 'jq', 'socat', 'pipewire', 'wireplumber')
+RECIPE_DEPENDS = ('grim', 'foot', 'google-chrome', 'wlr-randr', 'jq', 'socat', 'pipewire', 'wireplumber')
 
 
 class KeyboardShortcutTests(unittest.TestCase):

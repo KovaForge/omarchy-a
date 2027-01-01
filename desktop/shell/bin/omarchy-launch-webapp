@@ -4,6 +4,7 @@
 # omarchy:args=<url>
 
 # Labwc port, under upstream's name. Upstream opens the URL as a Chromium app
-# window; the tablet has Firefox only, so it opens in a window of its own there.
+# window; on the tablet it opens in a browser window of its own, which keeps the
+# address bar and tabs for touch.
 
 exec omarchy-launch-browser --new-window "$1"

@@ -123,10 +123,10 @@ class PackageStagingTests(unittest.TestCase):
             self.assertEqual((omarchy / 'icons' / name / 'firefox.svg.tpl').read_bytes(),
                              (HERE / 'icons' / name / 'firefox.svg.tpl').read_bytes())
         self.assertEqual(os.readlink(omarchy / 'icons/papercraft/omactivity.svg.tpl'), 'btop.svg.tpl')
-        # Firefox stays the default browser beside Omaweb (which shows upstream's own browser icon).
+        # Chrome is the default browser beside Omaweb (which shows upstream's own browser icon).
         defaults = (target / 'etc/xdg/mimeapps.list').read_text()
         for kind in ('x-scheme-handler/http', 'x-scheme-handler/https', 'text/html'):
-            self.assertIn(f'{kind}=firefox.desktop\n', defaults)
+            self.assertIn(f'{kind}=google-chrome.desktop;firefox.desktop\n', defaults)
         # Camera (omacam) is drawn in both of our sets, in every theme's colours.
         for name in ('papercraft', 'arcade'):
             self.assertEqual((omarchy / 'icons' / name / 'org.orchardlinux.camera.svg.tpl').read_bytes(),

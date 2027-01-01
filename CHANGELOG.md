@@ -14,6 +14,11 @@ release is checked here and released on by hand.
 
 ## Unreleased
 
+### Desktop
+
+- 64-bit tablets have Google Chrome as their browser instead of Firefox, with
+  private windows as Incognito.
+
 ## [0.6.4] - 2026-12-28
 
 ### Desktop

@@ -4,14 +4,18 @@
 # omarchy:args=[url]
 
 # Labwc port, under upstream's name and arguments. The tablet's browser is
-# Firefox (with the Omafox extension), so this starts it rather than reading
-# xdg-settings' default, in the app's own scope as every launcher entry is
-# (uwsm-app). --private is Firefox's --private-window. Upstream then focuses the
-# window through Hyprland; Firefox raises its own window for a new URL.
+# Google Chrome, or Firefox where Chrome is not installed, so this starts it
+# rather than reading xdg-settings' default, in the app's own scope as every
+# launcher entry is (uwsm-app). --private is Chrome's --incognito and Firefox's
+# --private-window. Upstream then focuses the window through Hyprland; the
+# browser raises its own window for a new URL.
 
-# Where Firefox is not installed (the slim ARMv7 image has NetSurf instead), the
-# first of NetSurf and the desktop's default opens the URL: --private and
-# --new-window are Firefox's, and NetSurf takes only addresses.
+# The slim ARMv7 image has NetSurf instead of both: the first of NetSurf and the
+# desktop's default opens the URL. --private and --new-window are the big
+# browsers', and NetSurf takes only addresses.
+if command -v google-chrome-stable >/dev/null; then
+  exec uwsm-app -a google-chrome -- google-chrome-stable "${@/--private/--incognito}"
+fi
 if command -v firefox >/dev/null; then
   exec uwsm-app -a firefox -- firefox "${@/--private/--private-window}"
 fi
