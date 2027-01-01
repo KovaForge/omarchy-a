@@ -33,7 +33,11 @@ The passphrase field (`plugins/panels/network/Panel.qml`) is the shared `Ui/Text
 
 - Commit `4c4e598`: the menu is `Ui/TextEditMenu.qml`, used by `Ui/TextField.qml`, so the panels' fields have it (Wi-Fi passphrase, Tailscale, agents, dropdown search). With nothing selected, Cut and Copy take the whole text.
 - Tested on a PC: touch tests in Qt (`tests/test_paste_menu.py`), and a held mouse press in Quickshell on an isolated screen. Not on the iPad.
-- Still without the menu, because they use `TextInput` directly: `Ui/FilterInput.qml` (launcher, menu and home search), `Ui/NumberField.qml`, `settings/SettingsField.qml`, `settings/SettingsContent.qml`, `settings/TimezonePage.qml`, the reply fields in `plugins/notifications/Toast.qml` and `notificationcenter/NotificationCenter.qml`, and the administrator password prompt (`plugins/polkit/PolkitAgent.qml`).
+
+## Next build (0.6.4+kovaforge.2)
+
+- Commit `f0f1c51`: `Ui/PasteOnHold.qml` puts the same menu in the fields that are a plain `TextInput`: launcher, menu and home search, number fields, Settings fields and searches, notification replies and the administrator password prompt. The search lines and the password prompt offer Paste only.
+- Not in `.1`. Tested on a PC with touch tests; the fields in their panels have not been tried by hand or on the iPad.
 
 ## Not checked yet
 
