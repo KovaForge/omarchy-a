@@ -6,14 +6,14 @@ Check this list against the branch: `git log --no-merges v0.6.4..fork/v0.6.4`.
 
 | # | Where | What was wrong | Our issue | Commits | Upstream |
 |---|---|---|---|---|---|
-
-No patches yet. Apart from this file and our tools below, the branch is upstream's.
+| 1 | `packaging/kovaforge/arch` (our copy of the package recipe), `mimeapps.list`, `omarchy-launch-browser` | The package required Firefox and started it for links and pages. We want Chrome on 64-bit tablets | [OAIP002](docs/proposals/OAIP002-chrome-default-browser.md) | `7fbce6d` | Not proposed: our own choice |
+| 2 | `Ui/TextField.qml`, new `Ui/TextEditMenu.qml` | Holding a text field did nothing, so a passphrase could not be pasted without a keyboard | [OAIP001](docs/proposals/OAIP001-hold-to-paste.md) | `4c4e598` | Not proposed yet: a bug fix, pull request after it works here |
 
 ## Our tools (not for upstream, not in the package)
 
 | File | What it does |
 |---|---|
-| `tools/ipad-deploy` | Installs our packages on a tablet over SSH and keeps what was there for `--undo`. Refuses kernels. |
+| `tools/ipad-deploy` | Installs our packages on a tablet over SSH and keeps what was there for `--undo`. Refuses kernels. Tests in `tests/test_ipad_deploy.py`. |
 
 ## Versions
 
@@ -27,14 +27,14 @@ No patches yet. Apart from this file and our tools below, the branch is upstream
 
 | Build | Patches | Purpose |
 |---|---|---|
-| `omarchy-a` 0.6.4+kovaforge.1 | None | Proves the route |
+| `omarchy-a` 0.6.4+kovaforge.1 | 1 (OAIP002), 2 (OAIP001) | Chrome in place of Firefox, hold to paste, About showing our version |
 | Kernel 7.4.0+kovaforge.1 (upstream `linux` `bc59d8bd`) | None | Proves the route |
 
 ## How this fork works
 
 - `main` is upstream's `main` as it was when the fork was made. Nothing is built from it. Our work goes on `fork/<tag>`, based on the release we use.
 - GitHub Actions is off here, because upstream's workflows build and publish releases. Review them before switching it on.
-- A tablet gets its desktop as the `omarchy-a` package from upstream's `[orchard]` repository, so a commit here does not reach a tablet by itself. When the first patch lands, the tablet has to be installed from our build and kept from being updated over it.
+- A tablet gets its desktop as the `omarchy-a` package from upstream's `[orchard]` repository, so a commit here does not reach a tablet by itself. The tablet is installed from our build and kept from being updated over it (`IgnorePkg`).
 - Kernel, driver and installer changes belong in upstream's `orchard`, `linux` and `tools` repositories. Fork one of those only when a patch needs it.
 - For a new upstream release, start `fork/<new tag>` from that tag and replay the patches in the order above.
 - Upstream asks for screenshots and memory figures from a real device with every pull request. See `CONTRIBUTING.md`.

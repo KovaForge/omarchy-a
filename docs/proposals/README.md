@@ -15,7 +15,7 @@ One proposal for each change this fork makes, or wants to make, to Omarchy A and
 
 | Number | Title | Status | Upstream |
 | --- | --- | --- | --- |
-| [OAIP001](OAIP001-hold-to-paste.md) | Hold a text field to paste | Accepted | Bug fix, pull request after it works here |
+| [OAIP001](OAIP001-hold-to-paste.md) | Hold a text field to paste | In progress | Bug fix, pull request after it works here |
 | [OAIP002](OAIP002-chrome-default-browser.md) | Chrome as the default browser instead of Firefox | In progress | Our own choice, not proposed |
 | [OAIP003](OAIP003-kovaforge-versions.md) | Versions of our builds: `+kovaforge.N` | In progress | Ours only |
 | [OAIP004](OAIP004-camera-qr-codes.md) | Camera reads QR codes | In progress | [camera#20](https://github.com/OrchardLinux/camera/issues/20) |

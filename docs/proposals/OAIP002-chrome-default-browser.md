@@ -22,5 +22,6 @@ The `omarchy-a` package requires `firefox` and `omafox`, so Firefox cannot be re
 ## Checks
 
 - Done on the iPad on 1 January 2027, by hand and before the patch: Chrome 159 installs from the signed package, starts, draws on the GPU (WebGL reports the PowerVR A10 through Zink) and is the default browser.
-- Left: the patch itself, removing Firefox, and links opened from other apps.
+- Commit `7fbce6d`: recipe, default browser and launcher, with tests on a PC. The dock has no browser of its own and the home screen already has a Chrome icon.
+- Left: installing it, removing Firefox, and links opened from other apps. `system/orchard-packages.txt` (image builds) still lists `omafox`.
 - About 1.6 GB is the sum of Chrome's process sizes with one page open. It counts shared memory several times, so measure it properly against Firefox.

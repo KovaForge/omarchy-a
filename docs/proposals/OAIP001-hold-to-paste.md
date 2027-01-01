@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Accepted |
+| Status | In progress |
 | Upstream | Bug fix. Pull request after it works here. No report found on 1 January 2027 |
 | Where the code is | This repository, `desktop/shell/shell/Ui/TextField.qml` first |
 | Author | KovaForge |
@@ -28,6 +28,12 @@ The passphrase field (`plugins/panels/network/Panel.qml`) is the shared `Ui/Text
 
 - Tests for the menu's entries in empty, filled and password fields, and for the lock screen having none.
 - On the iPad: copy text in Chrome, then paste it in the Wi-Fi panel and in Settings, in both orientations.
+
+## First build (0.6.4+kovaforge.1)
+
+- Commit `4c4e598`: the menu is `Ui/TextEditMenu.qml`, used by `Ui/TextField.qml`, so the panels' fields have it (Wi-Fi passphrase, Tailscale, agents, dropdown search). With nothing selected, Cut and Copy take the whole text.
+- Tested on a PC: touch tests in Qt (`tests/test_paste_menu.py`), and a held mouse press in Quickshell on an isolated screen. Not on the iPad.
+- Still without the menu, because they use `TextInput` directly: `Ui/FilterInput.qml` (launcher, menu and home search), `Ui/NumberField.qml`, `settings/SettingsField.qml`, `settings/SettingsContent.qml`, `settings/TimezonePage.qml`, the reply fields in `plugins/notifications/Toast.qml` and `notificationcenter/NotificationCenter.qml`, and the administrator password prompt (`plugins/polkit/PolkitAgent.qml`).
 
 ## Not checked yet
 
