@@ -15,8 +15,11 @@ RUNNER = shutil.which('qmltestrunner') or shutil.which('qmltestrunner', path='/u
 # The parts of qs.Commons the field and its menu read, without Quickshell.
 STUBS = {
     'Style': '''property int cornerRadius: 0
-  property QtObject font: QtObject { property string family: "monospace"; property int body: 14 }
-  property QtObject spacing: QtObject { property int controlPaddingX: 8; property int inputPaddingY: 6 }
+  property QtObject font: QtObject { property string family: "monospace"; property int body: 14; property int bodySmall: 12; property int iconLarge: 20 }
+  property QtObject spacing: QtObject {
+    property int controlPaddingX: 8; property int controlPaddingY: 6; property int inputPaddingY: 6
+    property int md: 8; property int controlHeight: 30; property int numberFieldWidth: 120
+  }
   function space(value) { return value }
   function selectionFillFor(foreground, accent) { return "#444444" }
   function controlFill(focused, hot, foreground, accent) { return "#222222" }''',
@@ -27,13 +30,15 @@ STUBS = {
     property color background: "#101315"
     property color text: "#ffffff"
     property color border: "#88aaff"
-  }''',
+  }
+  property QtObject polkit: QtObject { property color textError: "#ff5555" }''',
     'Border': '''function controlSpec(state, foreground, accent) { return ({}) }
   function left(spec) { return 1 }
   function right(spec) { return 1 }
   function top(spec) { return 1 }
   function bottom(spec) { return 1 }''',
     'I18n': '''function t(key) { return key }''',
+    'Util': '''function alpha(color, value) { return color }''',
 }
 
 CASES = '''
@@ -49,6 +54,8 @@ Item {
   // The fields that are a plain TextInput, and one that may only be pasted in.
   TextInput { id: bare; x: 100; y: 100; width: 300; height: 30; PasteOnHold {} }
   TextInput { id: limited; x: 100; y: 150; width: 300; height: 30; PasteOnHold { pasteOnly: true } }
+  NumberField { id: number; x: 100; y: 40; value: 42; to: 999 }
+  PolkitField { id: prompt; x: 100; y: 340; width: 400; height: 40 }
 
   TestCase {
     name: "PasteMenu"
@@ -140,6 +147,23 @@ Item {
       hold(limited)
       compare(entries(limited), ["paste"])
     }
+    // The MouseArea over the password field takes a hold meant for the field.
+    function test_the_password_prompt_under_its_mouse_area() {
+      setClipboard("hunter two")
+      var input = findChild(prompt, "passwordInput")
+      hold(input)
+      compare(entries(input), ["paste"])
+      choose(input, "paste")
+      compare(input.text, "hunter two")
+      compare(prompt.cancelled, 0)
+      input.text = ""
+    }
+    function test_a_number_field() {
+      setClipboard("7")
+      var input = number.field.contentItem
+      hold(input)
+      compare(entries(input), ["cut", "copy", "paste", "selectAll"])
+    }
     function test_a_press_elsewhere_closes() {
       setClipboard("x")
       hold(plain)
@@ -160,6 +184,35 @@ Item {
 '''
 
 
+def password_prompt():
+    """The field of the administrator password prompt as the shell has it, with what is laid over it."""
+    lines = (SHELL / 'plugins/polkit/PolkitAgent.qml').read_text().splitlines()
+    field = next(i for i, line in enumerate(lines) if line.strip() == 'id: passwordInput')
+    start = next(i for i in range(field, 0, -1) if lines[i].strip() == 'Item {')
+    indent = len(lines[start]) - len(lines[start].lstrip())
+    end = next(i for i in range(start + 1, len(lines)) if lines[i] == ' ' * indent + '}')
+    block = '\n'.join(lines[start:end + 1]).replace('id: passwordInput', 'id: passwordInput\nobjectName: "passwordInput"')
+    return '''import QtQuick
+import qs.Commons
+import qs.Commons as Commons
+import qs.Ui
+
+Item {
+  id: root
+  property int fieldHeight: 40
+  property color accent: "#88aaff"
+  property color foreground: "#ffffff"
+  property string fontFamily: "monospace"
+  property bool responseVisible: false
+  property bool submitted: false
+  property bool errorFlash: false
+  property bool dialogVisible: true
+  property int cancelled: 0
+  function submitResponse() {}
+  function cancelRequest() { cancelled += 1 }
+''' + block + '\n}\n'
+
+
 @unittest.skipUnless(RUNNER, 'needs Qt 6 qmltestrunner')
 class PasteMenu(unittest.TestCase):
     def test_hold_menu_with_touch(self):
@@ -173,13 +226,15 @@ class PasteMenu(unittest.TestCase):
                 (commons / f'{name}.qml').write_text(f'pragma Singleton\nimport QtQuick\nQtObject {{\n  {body}\n}}\n')
             (commons / 'qmldir').write_text('module qs.Commons\n' + ''.join(
                 f'singleton {name} 1.0 {name}.qml\n' for name in STUBS))
-            for name in ('TextField.qml', 'TextEditMenu.qml', 'PasteOnHold.qml'):
+            for name in ('TextField.qml', 'TextEditMenu.qml', 'PasteOnHold.qml', 'NumberField.qml'):
                 shutil.copy(SHELL / 'Ui' / name, ui / name)
             (ui / 'BorderSurface.qml').write_text('import QtQuick\nRectangle { property var borderSpec }\n')
             (ui / 'qmldir').write_text('module qs.Ui\nBorderSurface 1.0 BorderSurface.qml\n'
                                        'PasteOnHold 1.0 PasteOnHold.qml\n'
-                                       'TextEditMenu 1.0 TextEditMenu.qml\nTextField 1.0 TextField.qml\n')
+                                       'TextEditMenu 1.0 TextEditMenu.qml\nTextField 1.0 TextField.qml\n'
+                                       'NumberField 1.0 NumberField.qml\n')
             (root / 'tst_paste.qml').write_text(CASES)
+            (root / 'PolkitField.qml').write_text(password_prompt())
             result = subprocess.run([RUNNER, '-import', tmp, '-input', str(root / 'tst_paste.qml')], text=True,
                                     capture_output=True, timeout=120,
                                     env={**os.environ, 'QT_QPA_PLATFORM': 'offscreen'})
@@ -204,9 +259,6 @@ class PasteMenuPlaces(unittest.TestCase):
             if fields:
                 self.assertGreaterEqual(len(re.findall(r'\bPasteOnHold \{', text)), fields, path.name)
         self.assertIn('PasteOnHold {', (SHELL / 'Ui/TextField.qml').read_text())
-
-    def test_the_password_prompt_offers_paste_only(self):
-        self.assertIn('PasteOnHold { pasteOnly: true }', (SHELL / 'plugins/polkit/PolkitAgent.qml').read_text())
 
     def test_every_entry_is_translated(self):
         strings = json.loads((PROJECT / 'desktop/shell/default/i18n/en/shell.json').read_text())

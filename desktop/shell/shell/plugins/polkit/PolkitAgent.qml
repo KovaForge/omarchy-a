@@ -329,8 +329,6 @@ Item {
 
           TextInput {
             id: passwordInput
-            // Shown or not, it is a password.
-            PasteOnHold { pasteOnly: true }
             anchors.fill: parent
             verticalAlignment: TextInput.AlignVCenter
             activeFocusOnPress: true
@@ -381,6 +379,9 @@ Item {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton
             enabled: passwordInput.visible
+            // Here, not in the field: this area lies on top and takes the hold.
+            // Shown or not, it is a password.
+            PasteOnHold { field: passwordInput; pasteOnly: true }
             // A tap on the field asks for the on-screen keyboard, also after the
             // person put it away, as the shell's other fields do (Ui/FilterInput):
             // Qt asks only when it thinks the keyboard is hidden and is not told
