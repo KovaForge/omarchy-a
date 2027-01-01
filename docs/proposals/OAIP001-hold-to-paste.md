@@ -37,6 +37,7 @@ The passphrase field (`plugins/panels/network/Panel.qml`) is the shared `Ui/Text
 ## Next build (0.6.4+kovaforge.2)
 
 - Commit `f0f1c51`: `Ui/PasteOnHold.qml` puts the same menu in the fields that are a plain `TextInput`: launcher, menu and home search, number fields, Settings fields and searches, notification replies and the administrator password prompt. The search lines and the password prompt offer Paste only.
+- The password prompt has a `MouseArea` over its field, which takes the hold, so the menu sits in that area (`8ec3be7`).
 - Not in `.1`. Tested on a PC with touch tests; the fields in their panels have not been tried by hand or on the iPad.
 
 ## Not checked yet
