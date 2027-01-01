@@ -58,10 +58,11 @@ class MenuShutdownTests(unittest.TestCase):
                                 capture_output=True, text=True, timeout=10)
         return result, self.log.read_text().splitlines()
 
-    def test_menu_keeps_upstreams_calls(self):
+    def test_menu_calls(self):
         for name, action in (('logout', 'omarchy-system logout'),
-                             ('reboot', 'omarchy-system reboot'),
-                             ('shutdown', 'omarchy-system shutdown'),
+                             # These two ask first (OAIP007, test_power_question.py).
+                             ('reboot', 'omarchy-shell omarchy.home askPower reboot'),
+                             ('shutdown', 'omarchy-shell omarchy.home askPower shutdown'),
                              ('lock', 'omarchy-system-lock')):
             self.assertEqual(menu_action(name), action)
 
@@ -98,18 +99,18 @@ class MenuShutdownTests(unittest.TestCase):
         self.exit_steps(calls, 'logout', 'system.loggingOut', 'labwc --exit')
 
     def test_reboot_shows_its_notice_before_the_reboot(self):
-        result, calls = self.run_action(menu_action('reboot'))
+        result, calls = self.run_action('omarchy-system reboot')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.exit_steps(calls, 'reboot', 'system.rebooting', 'systemctl reboot --no-wall')
 
     def test_shutdown_shows_its_notice_before_the_poweroff(self):
-        result, calls = self.run_action(menu_action('shutdown'))
+        result, calls = self.run_action('omarchy-system shutdown')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(any(call.startswith('systemd-inhibit ') for call in calls), calls)
         self.exit_steps(calls, 'shutdown', 'system.shuttingDown', 'systemctl poweroff --no-wall')
 
     def test_a_notice_that_never_draws_holds_the_exit_two_seconds_at_most(self):
-        result, calls = self.run_action(menu_action('reboot'), NOT_DRAWN='1')
+        result, calls = self.run_action('omarchy-system reboot', NOT_DRAWN='1')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(calls.count('omarchy-shell osd drawn'), 20)
         self.assertEqual(calls.count('sleep 0.1'), 20)
@@ -119,7 +120,7 @@ class MenuShutdownTests(unittest.TestCase):
         for name, verb in (('logout', 'labwc --exit'), ('reboot', 'systemctl reboot --no-wall'),
                            ('shutdown', 'systemctl poweroff --no-wall')):
             with self.subTest(name):
-                result, calls = self.run_action(menu_action(name), TEST_STATUS='1')
+                result, calls = self.run_action('omarchy-system ' + name, TEST_STATUS='1')
                 calls = [call for call in calls if call != 'sleep 1']
                 self.assertEqual(result.returncode, 1)
                 self.assertEqual(calls[-3:-1], [verb, 'omarchy-shell -q osd close'])

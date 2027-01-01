@@ -274,6 +274,8 @@ Item {
     }
     function active(): string { return root.active ? "true" : "false" }
     function powerMenu(): string { powerSheet.toggle(); return "ok" }
+    // FORK PATCH (OAIP007): "reboot" or "shutdown" from the Omarchy menu.
+    function askPower(action: string): string { return powerSheet.ask(action) }
     function closeSearch(): string { search.close(); return "ok" }
     // Super+Space: the search, over the home screen (the windows go first).
     function toggleSearch(): string {

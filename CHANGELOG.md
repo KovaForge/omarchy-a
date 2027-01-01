@@ -23,6 +23,8 @@ release is checked here and released on by hand.
   private windows as Incognito.
 - Apps in the Omarchy menu opens the list of apps. Before, it went to the home
   screen, so nothing happened when the home screen was already showing.
+- On iPhones and iPads, Shut Down and Restart ask first, because Omarchy needs
+  a computer to start again. `omarchy-system` in a terminal does not ask.
 
 ## [0.6.4] - 2026-12-28
 

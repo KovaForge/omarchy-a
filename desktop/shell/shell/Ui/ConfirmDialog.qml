@@ -17,6 +17,9 @@ Item {
   property color selectedText: Commons.Color.accent
   property string fontFamily: Style.font.family
   property int cornerRadius: Style.cornerRadius
+  // FORK PATCH (OAIP007): buttons of a finger's size.
+  property bool large: false
+  readonly property int buttonHeight: root.large ? Style.space(50) : Style.space(34)
 
   signal canceled()
   signal confirmed()
@@ -52,7 +55,7 @@ Item {
       width: Math.min(parent.width - Style.space(32), Style.space(370))
       // Grows with the wrapped message so narrow hosts (like the menu card)
       // don't squeeze the text into the buttons.
-      height: card.contentTopInset + card.contentBottomInset + messageText.implicitHeight + Style.space(20) + Style.space(34)
+      height: card.contentTopInset + card.contentBottomInset + messageText.implicitHeight + Style.space(20) + root.buttonHeight
       anchors.centerIn: parent
       color: root.background
       borderSpec: Border.flat(root.selectedText, Style.normalBorderWidth)
@@ -96,8 +99,10 @@ Item {
               readonly property bool selected: root.selectedIndex === index
               readonly property bool destructive: index === 1
 
-              width: Style.space(88)
-              height: Style.space(34)
+              width: root.large
+                ? Math.min(Style.space(140), (card.width - card.contentLeftInset - card.contentRightInset - Style.space(10)) / 2)
+                : Style.space(88)
+              height: root.buttonHeight
               color: selected
                 ? (destructive ? Util.alpha(Commons.Color.urgent, 0.22) : root.selectedBackground)
                 : "transparent"
@@ -112,7 +117,7 @@ Item {
                 text: modelData
                 color: destructive ? (selected ? Commons.Color.urgent : root.foreground) : (selected ? root.selectedText : root.foreground)
                 font.family: root.fontFamily
-                font.pixelSize: Style.font.caption
+                font.pixelSize: root.large ? Style.font.title : Style.font.caption
               }
 
               MouseArea {
