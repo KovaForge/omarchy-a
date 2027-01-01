@@ -21,6 +21,8 @@ release is checked here and released on by hand.
   field offers Paste only.
 - 64-bit tablets have Google Chrome as their browser instead of Firefox, with
   private windows as Incognito.
+- Apps in the Omarchy menu opens the list of apps. Before, it went to the home
+  screen, so nothing happened when the home screen was already showing.
 
 ## [0.6.4] - 2026-12-28
 

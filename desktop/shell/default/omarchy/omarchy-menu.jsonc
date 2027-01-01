@@ -21,7 +21,10 @@
   //                  installed instead of vanishing from the list.
 
   // Root Menu
-  "apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"apps","action":"omarchy-shell omarchy.dock apps"},
+  // FORK PATCH (OAIP006): no action here, so that Apps opens the list of apps.
+  // With `omarchy-shell omarchy.dock apps` it went Home, which does nothing
+  // visible when the home screen is already showing.
+  "apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"apps"},
   // Orchard: the agent commands are not part of the tablet; the section shows once they are.
   "agent": {"icon":"󰚩","label":"Agent","when":"omarchy-cmd-present omarchy-agent"},
   "appearance": {"icon":"󰏘","label":"Appearance","aliases":["style"]},
