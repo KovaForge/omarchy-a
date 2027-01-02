@@ -5,6 +5,8 @@ import tempfile
 import time
 import unittest
 
+import sealed  # noqa: F401: keeps the script away from the real session
+
 
 PROJECT = Path(__file__).resolve().parents[1]
 SCRIPT = PROJECT / 'desktop/shell/bin/omarchy-brightness-display'
