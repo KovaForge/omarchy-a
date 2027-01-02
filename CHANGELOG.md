@@ -16,6 +16,9 @@ release is checked here and released on by hand.
 
 ### Desktop
 
+- The on-screen keyboard no longer stays up in apps with nothing to type into
+  after the wallpaper picker was opened. The picker, which never appeared on a
+  tablet that starts locked, now does.
 - Holding a finger on a text field in the panels, such as the Wi-Fi passphrase,
   opens Paste, and Cut, Copy and Select all when it has text. A password
   field offers Paste only.

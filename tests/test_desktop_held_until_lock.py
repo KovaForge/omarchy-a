@@ -55,6 +55,12 @@ class DesktopHeldUntilTheLockHolds(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIn(binding, (SHELL / path).read_text())
 
+    def test_a_held_overlay_does_not_hold_the_keyboard(self):
+        # omarchy-keyboard hold while nothing is on screen keeps the keyboard
+        # up over whatever app is in front.
+        session = body((SHELL / 'Ui/OverlayWindow.qml').read_text(), 'KeyboardSession {')
+        self.assertIn('active: window.visible &&', session)
+
     def test_the_wallpaper_is_not_held(self):
         # The lock draws the same wallpaper, and Labwc's cover waits for the
         # background layer: holding it would only keep the splash up longer.

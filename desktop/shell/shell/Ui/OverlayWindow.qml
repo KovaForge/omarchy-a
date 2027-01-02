@@ -18,10 +18,11 @@ PanelWindow {
 
   // Taking the keyboard focus from the app below: the app's text field going
   // off is no reason to put the on-screen keyboard away, which stays as the
-  // app left it (omarchy-keyboard hold … release), until this closes.
+  // app left it (omarchy-keyboard hold … release), until this closes. Only a
+  // mapped window takes the focus: one that never appears must not hold it.
   KeyboardSession {
     action: "hold"
-    active: window.shown && window.shownKeyboardFocus !== WlrKeyboardFocus.None
+    active: window.visible && window.shownKeyboardFocus !== WlrKeyboardFocus.None
   }
 
   property var targetScreen: null

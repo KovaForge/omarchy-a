@@ -164,6 +164,7 @@ from pathlib import Path
 root=Path(os.environ['TEST_ROOT'])
 if sys.argv[1] == '-p':
     (root/'picker-pid').write_text(str(os.getpid()))
+    (root/'start-locked').write_text(os.environ.get('OMARCHY_START_LOCKED', 'unset'))
     if os.environ.get('CHILD') == 'crash': sys.exit(1)
     (root/'ready').touch()
     time.sleep(30)
@@ -206,6 +207,17 @@ print(Path(os.environ['TEST_ROOT'], 'picker-pid').read_text())
         done.touch()  # selection, cancellation and replacement all signal done
         self.assertEqual(helper.wait(timeout=3),0)
         self.assertIsNone(picker.poll())
+
+    def test_picker_does_not_inherit_the_start_lock(self):
+        # Its shell has no lock service: inheriting it, the window never
+        # appeared and the open picker held the on-screen keyboard for hours.
+        for renderer in ('gles2', 'pixman'):
+            with self.subTest(renderer=renderer):
+                self.helper_stubs('crash')
+                self.env.update(OMARCHY_START_LOCKED='1', WLR_RENDERER=renderer)
+                helper, selection, done=self.start_helper()
+                helper.wait(timeout=5)
+                self.assertEqual((self.root/'start-locked').read_text(), 'unset')
 
     def test_picker_crash_releases_waiter(self):
         self.helper_stubs('crash')

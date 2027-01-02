@@ -22,3 +22,4 @@ One proposal for each change this fork makes, or wants to make, to Omarchy A and
 | [OAIP005](OAIP005-join-wifi-from-qr.md) | Join a Wi-Fi network from its QR code | In progress | Part of camera#20, to be discussed there |
 | [OAIP006](OAIP006-apps-opens-the-list.md) | Apps in the menu opens the list of apps | In progress | [omarchy-a#662](https://github.com/OrchardLinux/omarchy-a/issues/662), no pull request yet |
 | [OAIP007](OAIP007-ask-before-power-off.md) | Ask before a shutdown or restart that needs a computer to undo | In progress | Fork only, not proposed: owner's choice |
+| [OAIP008](OAIP008-picker-holds-the-keyboard.md) | An unseen wallpaper picker holds the on-screen keyboard | In progress | Bug fix, pull request after review here |
