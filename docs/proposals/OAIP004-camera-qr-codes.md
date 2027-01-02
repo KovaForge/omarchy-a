@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | In progress |
 | Upstream | [camera#20](https://github.com/OrchardLinux/camera/issues/20), then a pull request |
-| Where the code is | [KovaForge/camera](https://github.com/KovaForge/camera), branch `qr-codes` |
+| Where the code is | [KovaForge/OmaCamera](https://github.com/KovaForge/OmaCamera), branch `qr-codes` |
 | Author | KovaForge |
 | Date | 2027-01-01 |
 

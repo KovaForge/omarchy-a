@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | In progress |
 | Upstream | To be discussed in [camera#20](https://github.com/OrchardLinux/camera/issues/20) |
-| Where the code is | [KovaForge/camera](https://github.com/KovaForge/camera) |
+| Where the code is | [KovaForge/OmaCamera](https://github.com/KovaForge/OmaCamera) |
 | Author | KovaForge |
 | Date | 2027-01-01 |
 
